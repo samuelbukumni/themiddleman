@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import MobileTabBar from "@/components/layout/MobileTabBar";
+import LegacyAuthStorageCleanup from "@/components/LegacyAuthStorageCleanup";
 
 export const metadata: Metadata = {
   title: "The Middleman",
@@ -21,6 +22,7 @@ export default function RootLayout({
   return (
     <html dir="ltr" lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-ink text-bone">
+        <LegacyAuthStorageCleanup />
         {children}
         <MobileTabBar />
       </body>
