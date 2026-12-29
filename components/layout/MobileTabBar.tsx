@@ -121,7 +121,7 @@ export default function MobileTabBar() {
     };
   }, []);
 
-  if (HIDE_PREFIXES.some((p) => pathname.startsWith(p))) return null;
+  if (pathname === "/" || HIDE_PREFIXES.some((p) => pathname.startsWith(p))) return null;
 
   const fab = fabAction(pathname);
 
