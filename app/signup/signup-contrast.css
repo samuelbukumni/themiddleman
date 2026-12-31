@@ -1,0 +1,186 @@
+/* ============================================================
+   The Middleman — Auth Dark Surface Contrast Fixes
+   Scoped to /signup (both Sign-up front face and Log-in back face).
+   Explicit light ink values prevent dark-on-dark inversion from
+   global light-theme tokens (--bone = #1C1B18 on #0d0d0d cards).
+   ============================================================ */
+
+.auth-shell-shader .auth-glass-card {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-glass-card h1,
+.auth-shell-shader .auth-glass-card h2 {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-glass-card .text-slate {
+  color: rgba(245, 242, 236, 0.78);
+}
+
+.auth-shell-shader .auth-glass-card .field-label {
+  color: rgba(245, 242, 236, 0.82);
+}
+
+.auth-shell-shader .auth-glass-card .field-icon {
+  color: rgba(245, 242, 236, 0.6);
+}
+
+.auth-shell-shader .auth-glass-card .field-shell:focus-within .field-icon {
+  color: var(--ember);
+}
+
+.auth-shell-shader .auth-glass-card .field-input {
+  background: rgba(33, 33, 36, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-glass-card .field-input::placeholder {
+  color: rgba(245, 242, 236, 0.56);
+}
+
+.auth-shell-shader .auth-glass-card .field-select {
+  color-scheme: dark;
+}
+
+.auth-shell-shader .auth-glass-card .field-select[data-empty="true"] {
+  color: rgba(245, 242, 236, 0.58);
+}
+
+.auth-shell-shader .auth-glass-card .field-select option {
+  background-color: #18181b;
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-glass-card .field-select option[value=""] {
+  color: #a8a29a;
+}
+
+.auth-shell-shader .auth-consent-box {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.auth-shell-shader .auth-consent-label {
+  color: rgba(245, 242, 236, 0.84);
+}
+
+.auth-shell-shader .auth-legal-link {
+  color: #f5f2ec;
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 100, 25, 0.85);
+  text-underline-offset: 3px;
+}
+
+.auth-shell-shader .auth-legal-link:hover {
+  color: #ff8a47;
+}
+
+/* === BACK FACE: LOG IN PANEL (#0d0d0d) === */
+.auth-shell-shader .auth-login-shell {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-brand-mark span {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-visual-copy h1 {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-visual-copy p {
+  color: rgba(245, 242, 236, 0.82);
+}
+
+.auth-shell-shader .auth-visual-meta {
+  color: rgba(245, 242, 236, 0.68);
+}
+
+.auth-shell-shader .auth-form-eyebrow {
+  color: rgba(245, 242, 236, 0.76);
+}
+
+.auth-shell-shader .auth-login-wrap h2 {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-sub {
+  color: rgba(245, 242, 236, 0.78);
+}
+
+.auth-shell-shader .auth-switch-copy {
+  color: rgba(245, 242, 236, 0.74);
+}
+
+.auth-shell-shader .auth-form-field label {
+  color: rgba(245, 242, 236, 0.82);
+}
+
+.auth-shell-shader .auth-input-shell {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.auth-shell-shader .auth-input-shell input {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-input-shell:has(.auth-toggle-pass) input {
+  padding-right: 60px;
+}
+
+.auth-shell-shader .auth-input-shell input::placeholder {
+  color: rgba(245, 242, 236, 0.56);
+}
+
+.auth-shell-shader .auth-toggle-pass {
+  color: rgba(245, 242, 236, 0.78);
+}
+
+.auth-shell-shader .auth-toggle-pass:hover {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-remember,
+.auth-shell-shader .auth-row-between a {
+  color: rgba(245, 242, 236, 0.78);
+}
+
+.auth-shell-shader .auth-divider {
+  color: rgba(245, 242, 236, 0.72);
+}
+
+.auth-shell-shader .auth-social-btn {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-social-btn:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.auth-shell-shader .auth-footer-line {
+  color: rgba(245, 242, 236, 0.76);
+}
+
+.auth-shell-shader .auth-footer-line a {
+  color: #f5f2ec;
+}
+
+.auth-shell-shader .auth-footer-line a:hover {
+  color: #ff8a47;
+}
+
+@media (max-width: 768px) {
+  .auth-shell-shader {
+    padding: 1.25rem 0.9rem;
+  }
+
+  .auth-shell-shader .auth-login-panel {
+    min-height: auto;
+    padding: 2rem 0;
+  }
+}

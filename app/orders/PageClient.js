@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { StarRatingInput } from "@/components/StarRating";
 import SiteHeader from "@/components/SiteHeader";
+import { DashboardLoadingPanel, DashboardSignInPanel } from "@/components/DashboardAuthPanel";
 
 const STATUS_LABELS = {
   pending_payment: "Awaiting payment",
@@ -112,16 +113,22 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [reviewedOrderIds, setReviewedOrderIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
+  const [authRequired, setAuthRequired] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [busyOrderId, setBusyOrderId] = useState(null);
   const [openPanel, setOpenPanel] = useState(null); // { orderId, type: 'review' | 'dispute' }
 
   async function loadOrders() {
     setLoading(true);
+    setAuthRequired(false);
     setLoadError("");
 
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoadError("Sign in to view your orders."); setLoading(false); return; }
+    if (!user) {
+      setAuthRequired(true);
+      setLoading(false);
+      return;
+    }
     setUserId(user.id);
 
     const { data, error } = await supabase
@@ -156,10 +163,6 @@ export default function OrdersPage() {
     setBusyOrderId(null);
   }
 
-  if (loading) {
-    return <main className="min-h-screen bg-ink text-bone grid place-items-center"><p className="text-sm text-slate">Loading orders…</p></main>;
-  }
-
   return (
     <main className="min-h-screen bg-ink text-bone">
       <SiteHeader />
@@ -168,9 +171,29 @@ export default function OrdersPage() {
         <p className="text-xs font-semibold tracking-[.2em] text-ember">MY ORDERS</p>
         <h1 className="mt-3 font-display text-3xl font-bold">Orders &amp; escrow</h1>
 
-        {loadError && <p className="mt-6 text-sm text-slate">{loadError}</p>}
+        {loading && (
+          <DashboardLoadingPanel
+            label="Checking your session and loading your orders…"
+            className="mt-8"
+          />
+        )}
 
-        {!loadError && orders.length === 0 && (
+        {!loading && authRequired && (
+          <DashboardSignInPanel
+            eyebrow="MY ORDERS"
+            title="Sign in to view your orders"
+            description="Sign in to track escrow status, review deliveries, and manage your digital orders."
+            className="mt-8"
+          />
+        )}
+
+        {!loading && !authRequired && loadError && (
+          <div className="mt-8 rounded-2xl border border-line bg-paper p-6 text-sm text-slate">
+            {loadError}
+          </div>
+        )}
+
+        {!loading && !authRequired && !loadError && orders.length === 0 && (
           <p className="mt-6 text-sm text-slate">
             No orders yet. <Link href="/marketplace" className="text-ember hover:underline">Browse the marketplace</Link> to find a product.
           </p>

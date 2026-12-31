@@ -8,6 +8,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ShaderBackground from '@/components/ShaderBackground';
 import Logo from '@/components/Logo';
+import './signup-contrast.css';
 
 const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
@@ -81,7 +82,7 @@ function PasswordChecklist({ value }) {
           >
             <span
               className={`inline-block w-3 h-3 rounded-full border transition-colors duration-200 ${
-                met ? 'bg-ember border-ember' : 'border-slate'
+                met ? 'bg-ember border-ember' : 'border-white/40'
               }`}
             />
             {rule.label}
@@ -243,7 +244,13 @@ function AuthPageInner() {
                 <input type="tel" placeholder="080..." value={phone} onChange={(e) => setPhone(e.target.value)} required className="field-input" />
               </Field>
               <Field icon={<PinIcon />} label="State of residence">
-                <select value={state} onChange={(e) => setState(e.target.value)} required className="field-input field-select">
+                <select
+                  value={state}
+                  data-empty={state === '' ? 'true' : 'false'}
+                  onChange={(e) => setState(e.target.value)}
+                  required
+                  className="field-input field-select"
+                >
                   <option value="" disabled>Select a state</option>
                   {NIGERIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
@@ -256,7 +263,7 @@ function AuthPageInner() {
               </Field>
               <PasswordChecklist value={password} />
               {/* Consent checkbox — REQUIRED */}
-              <div className="flex items-start gap-3 rounded-xl border border-line bg-ink/40 p-4">
+              <div className="auth-consent-box flex items-start gap-3 rounded-xl border p-4">
                 <input
                   id="consent-terms"
                   type="checkbox"
@@ -264,7 +271,7 @@ function AuthPageInner() {
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
                   className="mt-0.5 accent-ember"
                 />
-                <label htmlFor="consent-terms" className="text-xs cursor-pointer text-slate leading-relaxed">
+                <label htmlFor="consent-terms" className="auth-consent-label text-xs cursor-pointer leading-relaxed">
                   I have read and agree to The Middleman&apos;s{' '}
                   <Link href="/legal/terms" className="text-ember underline hover:text-ember/80">Terms of Service</Link>,{' '}
                   <Link href="/legal/privacy" className="text-ember underline hover:text-ember/80">Privacy Policy</Link>, and{' '}
@@ -289,8 +296,8 @@ function AuthPageInner() {
               </button>
             </p>
             <p className="mt-3 text-center text-xs text-slate">
-              By continuing, you agree to our <Link href="/legal/terms" className="text-bone underline">Terms</Link> and{' '}
-              <Link href="/legal/privacy" className="text-bone underline">Privacy Policy</Link>.
+              By continuing, you agree to our <Link href="/legal/terms" className="auth-legal-link">Terms</Link> and{' '}
+              <Link href="/legal/privacy" className="auth-legal-link">Privacy Policy</Link>.
             </p>
           </div>
 
@@ -319,7 +326,7 @@ function AuthPageInner() {
                 <p className="mt-3 text-sm text-[#ece8e0]/80">
                   Digital products, software, templates, and creative assets protected by escrow.
                 </p>
-                <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-2 text-xs text-[#6F6A63] font-mono uppercase tracking-wider">
+                <div className="auth-visual-meta mt-4 pt-4 border-t border-white/10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                   Orders protected. Payments tracked. Everyone accountable.
                 </div>
@@ -333,7 +340,7 @@ function AuthPageInner() {
                 <p className="auth-sub">
                   Manage your products, orders, and payouts in one place.
                 </p>
-                <p className="text-xs text-[#6F6A63] -mt-5 mb-7">
+                <p className="auth-switch-copy text-xs -mt-5 mb-7">
                   New to The Middleman?{' '}
                   <button 
                     type="button" 

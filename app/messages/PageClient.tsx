@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import SiteHeader from "@/components/SiteHeader";
+import { DashboardLoadingPanel, DashboardSignInPanel } from "@/components/DashboardAuthPanel";
 
 // Design note: message threads are rendered as correspondence entries
 // (sender + timestamp, then message text, separated by a thin dashed
@@ -137,6 +138,7 @@ function MessagesPageInner() {
   const [warning, setWarning] = useState<string | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [authRequired, setAuthRequired] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [otherTyping, setOtherTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -151,12 +153,13 @@ function MessagesPageInner() {
 
     async function load() {
       setLoading(true);
+      setAuthRequired(false);
       setLoadError(null);
 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         if (!cancelled) {
-          setLoadError("Sign in to view your messages.");
+          setAuthRequired(true);
           setLoading(false);
         }
         return;
@@ -375,12 +378,26 @@ function MessagesPageInner() {
         )}
 
         {loading && (
-          <div className="flex-1 flex items-center justify-center">
-            <p className="text-sm text-slate">Loading conversations…</p>
+          <div className="mx-auto flex w-full max-w-2xl flex-1 items-center px-6 py-10">
+            <DashboardLoadingPanel
+              label="Checking your session and loading conversations…"
+              className="w-full"
+            />
           </div>
         )}
 
-        {!loading && loadError && (
+        {!loading && authRequired && (
+          <div className="mx-auto flex w-full max-w-2xl flex-1 items-center px-6 py-10">
+            <DashboardSignInPanel
+              eyebrow="MESSAGES"
+              title="Sign in to view your messages"
+              description="Sign in to message buyers and sellers inside escrow-protected order threads."
+              className="w-full"
+            />
+          </div>
+        )}
+
+        {!loading && !authRequired && loadError && (
           <div className="flex-1 flex items-center justify-center px-6">
             <p className="text-sm text-slate text-center max-w-md">
               {loadError}
@@ -391,7 +408,7 @@ function MessagesPageInner() {
           </div>
         )}
 
-        {!loading && !loadError && conversations.length === 0 && (
+        {!loading && !authRequired && !loadError && conversations.length === 0 && (
           <div className="flex-1 flex items-center justify-center px-6">
             <p className="text-sm text-slate text-center max-w-sm">
               No conversations yet. Once you order a product or a buyer reaches out about one of yours, it&apos;ll show up here.
@@ -399,7 +416,7 @@ function MessagesPageInner() {
           </div>
         )}
 
-        {!loading && !loadError && conversations.length > 0 && activeConversation && (
+        {!loading && !authRequired && !loadError && conversations.length > 0 && activeConversation && (
           <div className="flex flex-1 min-h-0">
 
             <div className="w-[300px] shrink-0 border-r border-line overflow-y-auto bg-white/60">

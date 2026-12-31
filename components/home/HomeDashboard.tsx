@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import {
   ArrowRightIcon,
@@ -43,7 +43,6 @@ import {
   MARKETPLACE_CATEGORIES,
   SEEDED_NOTIFICATIONS,
   SEEDED_TRENDING_PRODUCTS,
-  SEEDED_USER,
   SEEDED_WALLET,
   type DemoProduct,
 } from "./homeData";
@@ -95,6 +94,7 @@ export default function HomeDashboard() {
   const router = useRouter();
   const bgRibbon1Id = useId();
   const bgRibbon2Id = useId();
+  const heroTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Interactive UI states
   const [searchValue, setSearchValue] = useState("");
@@ -106,16 +106,20 @@ export default function HomeDashboard() {
   const [savedCartIds, setSavedCartIds] = useState<Record<string, boolean>>({});
   const [readNotifIds, setReadNotifIds] = useState<Record<string, boolean>>({});
 
-  function selectHeroSlide(nextIndex: number) {
+  function selectHeroSlide(nextIndex: number, focusTab = false) {
     const normalized = (nextIndex + HERO_SLIDES.length) % HERO_SLIDES.length;
     if (normalized !== heroIndex) {
       setHeroSlideChanged(true);
       setHeroIndex(normalized);
     }
+    if (focusTab) {
+      heroTabRefs.current[normalized]?.focus();
+    }
   }
 
   // Live Supabase data (read-only; gracefully falls back to clearly seeded demo preview)
   const [liveProducts, setLiveProducts] = useState<DemoProduct[] | null>(null);
+  const [authStatus, setAuthStatus] = useState<"loading" | "signed_out" | "signed_in">("loading");
   const [liveUser, setLiveUser] = useState<{
     fullName: string;
     handle: string;
@@ -140,17 +144,14 @@ export default function HomeDashboard() {
   useEffect(() => {
     let cancelled = false;
 
-    async function hydrate() {
+    async function hydrateGigs() {
       try {
-        const [{ data: gigsData }, { data: authData }] = await Promise.all([
-          supabase
-            .from("gigs")
-            .select("id, title, category, price_ngn, seller_profiles ( display_name )")
-            .eq("status", "active")
-            .order("created_at", { ascending: false })
-            .limit(4),
-          supabase.auth.getUser(),
-        ]);
+        const { data: gigsData } = await supabase
+          .from("gigs")
+          .select("id, title, category, price_ngn, seller_profiles ( display_name )")
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(4);
 
         if (cancelled) return;
 
@@ -170,9 +171,33 @@ export default function HomeDashboard() {
             }))
           );
         }
+      } catch {
+        // Gracefully remain on seeded catalog when Supabase env vars are not configured
+      }
+    }
+
+    async function hydrateAuth() {
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        if (cancelled) return;
 
         const authUser = authData?.user;
-        if (!authUser) return;
+        if (!authUser) {
+          setAuthStatus("signed_out");
+          return;
+        }
+
+        const emailPrefix = (authUser.email ?? "member").split("@")[0];
+        const metadataName =
+          typeof authUser.user_metadata?.full_name === "string"
+            ? authUser.user_metadata.full_name.trim()
+            : "";
+        setLiveUser({
+          fullName: metadataName || emailPrefix,
+          handle: `@${emailPrefix.toLowerCase().replace(/[^a-z0-9_]/g, "") || "member"}`,
+          isDemo: false,
+        });
+        setAuthStatus("signed_in");
 
         const [{ data: userRow }, { data: convData }, { data: payData }] =
           await Promise.all([
@@ -197,10 +222,10 @@ export default function HomeDashboard() {
         if (cancelled) return;
 
         if (userRow) {
-          const emailPrefix = (userRow.email ?? authUser.email ?? "member").split("@")[0];
+          const rowPrefix = (userRow.email ?? authUser.email ?? "member").split("@")[0];
           setLiveUser({
-            fullName: userRow.full_name?.trim() || emailPrefix,
-            handle: `@${emailPrefix.toLowerCase().replace(/[^a-z0-9_]/g, "")}`,
+            fullName: userRow.full_name?.trim() || metadataName || rowPrefix,
+            handle: `@${rowPrefix.toLowerCase().replace(/[^a-z0-9_]/g, "") || "member"}`,
             isDemo: false,
           });
         }
@@ -236,11 +261,15 @@ export default function HomeDashboard() {
           }
         }
       } catch {
-        // Gracefully remain on seeded preview when Supabase env vars are not configured
+        // Gracefully fall back to signed-out panel when Supabase env vars are not configured
+        if (!cancelled) {
+          setAuthStatus("signed_out");
+        }
       }
     }
 
-    void hydrate();
+    void hydrateGigs();
+    void hydrateAuth();
     return () => {
       cancelled = true;
     };
@@ -257,7 +286,6 @@ export default function HomeDashboard() {
   const badgeCount = liveUnreadCount !== null ? liveUnreadCount : unreadDemoCount;
   const walletAmount = liveWalletBalance !== null ? liveWalletBalance : SEEDED_WALLET.balanceNgn;
   const walletIsDemo = liveWalletBalance === null;
-  const profileDisplay = liveUser ?? SEEDED_USER;
   const savedCount = Object.values(savedCartIds).filter(Boolean).length;
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -424,42 +452,61 @@ export default function HomeDashboard() {
               </Link>
             </div>
 
-            {/* User Profile Card */}
-            <Link
-              href={liveUser ? "/profile" : "/signup?mode=signin"}
-              title={
-                profileDisplay.isDemo
-                  ? "Seeded demo profile — click to sign in or view your account"
-                  : "View your profile"
-              }
-              className="tm-stagger tm-squash tm-glass-card group flex items-center gap-2 rounded-[20px] px-2.5 py-2.5 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-              style={{ ["--tm-delay" as string]: "170ms" }}
-            >
-              {liveUser ? (
+            {/* Account / Sign-in Panel (always renders loading, sign-in CTA, or signed-in profile) */}
+            {authStatus === "loading" ? (
+              <div
+                role="status"
+                aria-label="Checking account session"
+                className="tm-glass-card flex items-center gap-2.5 rounded-[20px] px-3 py-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-9 w-9 shrink-0 rounded-full bg-[#EAD8C7] motion-safe:animate-pulse"
+                />
+                <div className="min-w-0 flex-1 space-y-1.5" aria-hidden="true">
+                  <div className="h-3 w-24 rounded-full bg-[#E5D2BF] motion-safe:animate-pulse" />
+                  <div className="h-2.5 w-16 rounded-full bg-[#EDE0D3] motion-safe:animate-pulse" />
+                </div>
+                <span className="sr-only">Checking account session…</span>
+              </div>
+            ) : authStatus === "signed_in" && liveUser ? (
+              <Link
+                href="/profile"
+                title="View your profile"
+                className="tm-squash tm-glass-card group flex items-center gap-2 rounded-[20px] px-2.5 py-2.5 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+              >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white shadow-sm">
                   {userInitials(liveUser.fullName)}
                 </span>
-              ) : (
-                <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-white/90">
-                  <Image
-                    src={SEEDED_USER.avatarUrl}
-                    alt="Samuel Oguntona avatar"
-                    fill
-                    sizes="36px"
-                    className="object-cover"
-                  />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-bold leading-tight tracking-[-0.01em] text-[#171513]">
+                    {liveUser.fullName}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[#6B6158]">
+                    {liveUser.handle}
+                  </p>
                 </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="whitespace-nowrap text-[12.5px] font-bold leading-tight tracking-[-0.01em] text-[#171513]">
-                  {profileDisplay.fullName}
+                <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#5D544C] transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
+              </Link>
+            ) : (
+              <div className="tm-glass-card rounded-[20px] p-3">
+                <p className="text-[12.5px] font-bold leading-tight text-[#171513]">
+                  Sign in to your account
                 </p>
-                <p className="mt-0.5 truncate text-[11px] text-[#6B6158]">
-                  {profileDisplay.handle}
+                <p className="mt-0.5 text-[11px] leading-snug text-[#6B6158]">
+                  Track orders, wallet &amp; listings.
                 </p>
+                <Link
+                  href="/signup?mode=signin"
+                  className="tm-press-primary group mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF6E0A] to-[#F25A00] px-3.5 py-2 text-[12px] font-semibold text-white shadow-[0_8px_18px_rgba(242,90,0,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171513] focus-visible:ring-offset-2"
+                >
+                  <span>Sign in</span>
+                  <IconSwap>
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
+                  </IconSwap>
+                </Link>
               </div>
-              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#5D544C] transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
-            </Link>
+            )}
           </div>
         </aside>
 
@@ -493,25 +540,36 @@ export default function HomeDashboard() {
                 )}
               </button>
 
-              <Link
-                href={liveUser ? "/profile" : "/signup?mode=signin"}
-                aria-label="Account profile"
-                className="tm-press-icon relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-[0_6px_16px_rgba(176,114,64,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-              >
-                {liveUser ? (
+              {authStatus === "loading" ? (
+                <span
+                  role="status"
+                  aria-label="Checking session"
+                  className="inline-flex h-10 w-[74px] items-center justify-center rounded-full border border-white/85 bg-white/75 px-3 shadow-[0_6px_16px_rgba(176,114,64,0.08)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-10 rounded-full bg-[#E5D2BF] motion-safe:animate-pulse"
+                  />
+                  <span className="sr-only">Checking session…</span>
+                </span>
+              ) : authStatus === "signed_in" && liveUser ? (
+                <Link
+                  href="/profile"
+                  aria-label="Account profile"
+                  className="tm-press-icon relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-[0_6px_16px_rgba(176,114,64,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+                >
                   <span className="flex h-full w-full items-center justify-center bg-[#FF6A00] text-xs font-bold text-white">
                     {userInitials(liveUser.fullName)}
                   </span>
-                ) : (
-                  <Image
-                    src={SEEDED_USER.avatarUrl}
-                    alt="Samuel Oguntona"
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                  />
-                )}
-              </Link>
+                </Link>
+              ) : (
+                <Link
+                  href="/signup?mode=signin"
+                  className="tm-press-primary inline-flex h-10 items-center justify-center rounded-full bg-[#1C1F24] px-3.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_rgba(24,27,32,0.18)] hover:bg-[#111317] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           </header>
 
@@ -629,7 +687,7 @@ export default function HomeDashboard() {
                   </div>
                 </div>
 
-                {/* Carousel Dots (expanded touch target, exact visual pill sizing, arrow-key nav) */}
+                {/* Carousel Dots (expanded touch target, exact visual pill sizing, roving focus arrow-key nav) */}
                 <div
                   className="relative z-20 mt-3 flex items-center justify-center md:absolute md:bottom-1.5 md:left-1/2 md:mt-0 md:-translate-x-1/2"
                   role="tablist"
@@ -637,10 +695,10 @@ export default function HomeDashboard() {
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight") {
                       e.preventDefault();
-                      selectHeroSlide(heroIndex + 1);
+                      selectHeroSlide(heroIndex + 1, true);
                     } else if (e.key === "ArrowLeft") {
                       e.preventDefault();
-                      selectHeroSlide(heroIndex - 1);
+                      selectHeroSlide(heroIndex - 1, true);
                     }
                   }}
                 >
@@ -649,8 +707,12 @@ export default function HomeDashboard() {
                     return (
                       <button
                         key={slide.id}
+                        ref={(el) => {
+                          heroTabRefs.current[idx] = el;
+                        }}
                         type="button"
                         role="tab"
+                        tabIndex={isActive ? 0 : -1}
                         aria-selected={isActive}
                         aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
                         onClick={() => selectHeroSlide(idx)}
