@@ -18,6 +18,7 @@ import {
   GridIcon,
   HomeFilledIcon,
   IconSwap,
+  LockIcon,
   MiddlemanMark,
   PlusIcon,
   RingToCheckButton,
@@ -47,6 +48,8 @@ import {
   type DemoProduct,
 } from "./homeData";
 import "./home-dashboard.css";
+
+const PRODUCT_STAGGER_MS = [40, 95, 140, 175] as const;
 
 type LiveGigRow = {
   id: string;
@@ -99,8 +102,17 @@ export default function HomeDashboard() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [heroSlideChanged, setHeroSlideChanged] = useState(false);
   const [savedCartIds, setSavedCartIds] = useState<Record<string, boolean>>({});
   const [readNotifIds, setReadNotifIds] = useState<Record<string, boolean>>({});
+
+  function selectHeroSlide(nextIndex: number) {
+    const normalized = (nextIndex + HERO_SLIDES.length) % HERO_SLIDES.length;
+    if (normalized !== heroIndex) {
+      setHeroSlideChanged(true);
+      setHeroIndex(normalized);
+    }
+  }
 
   // Live Supabase data (read-only; gracefully falls back to clearly seeded demo preview)
   const [liveProducts, setLiveProducts] = useState<DemoProduct[] | null>(null);
@@ -305,27 +317,25 @@ export default function HomeDashboard() {
             <Link
               href="/"
               aria-label="The Middleman home"
-              className="tm-stagger group inline-flex items-center gap-2.5 px-1.5"
-              style={{ ["--tm-delay" as string]: "0ms" }}
+              className="group inline-flex items-center gap-2.5 rounded-xl px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
             >
-              <MiddlemanMark className="h-[40px] w-[40px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
+              <MiddlemanMark className="h-[40px] w-[40px] shrink-0 transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none" />
               <span className="flex flex-col leading-[1.06] tracking-[-0.025em] text-[#171513]">
                 <span className="text-[16.5px] font-extrabold">The</span>
                 <span className="text-[16.5px] font-extrabold">Middleman</span>
               </span>
             </Link>
 
-            {/* Primary Nav */}
+            {/* Primary Nav — static entrance for immediate high-frequency navigation */}
             <nav
               aria-label="Main menu"
-              className="tm-stagger mt-6 space-y-1"
-              style={{ ["--tm-delay" as string]: "40ms" }}
+              className="mt-6 space-y-1"
             >
               {/* Active Home pill */}
               <Link
                 href="/"
                 aria-current="page"
-                className="tm-squash flex items-center gap-3.5 rounded-full border border-white/85 bg-white/55 px-4 py-2.5 text-[14px] font-semibold text-[#171513] shadow-[0_6px_18px_rgba(196,126,72,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md"
+                className="tm-squash flex items-center gap-3.5 rounded-full border border-white/85 bg-white/55 px-4 py-2.5 text-[14px] font-semibold text-[#171513] shadow-[0_6px_18px_rgba(196,126,72,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <HomeFilledIcon className="h-[18px] w-[18px] shrink-0 text-[#1A1816]" />
                 <span>Home</span>
@@ -333,7 +343,7 @@ export default function HomeDashboard() {
 
               <Link
                 href="/marketplace"
-                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311]"
+                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <GridIcon className="h-[18px] w-[18px] shrink-0 text-[#2E2824]" />
                 <span>Marketplace</span>
@@ -341,7 +351,7 @@ export default function HomeDashboard() {
 
               <Link
                 href="/orders"
-                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311]"
+                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <BagIcon className="h-[18px] w-[18px] shrink-0 text-[#2E2824]" />
                 <span>My Orders</span>
@@ -349,7 +359,7 @@ export default function HomeDashboard() {
 
               <Link
                 href="/payments"
-                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311]"
+                className="tm-squash flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <WalletIcon className="h-[18px] w-[18px] shrink-0 text-[#2E2824]" />
                 <span>Wallet</span>
@@ -358,7 +368,7 @@ export default function HomeDashboard() {
               <button
                 type="button"
                 onClick={() => setNotificationsOpen(true)}
-                className="tm-squash flex w-full items-center justify-between rounded-full px-4 py-2.5 text-left text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311]"
+                className="tm-squash flex w-full items-center justify-between rounded-full px-4 py-2.5 text-left text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <span className="flex items-center gap-3.5">
                   <BellIcon className="h-[18px] w-[18px] shrink-0 text-[#2E2824]" />
@@ -377,7 +387,7 @@ export default function HomeDashboard() {
               <button
                 type="button"
                 onClick={() => setMoreOpen(true)}
-                className="tm-squash flex w-full items-center gap-3.5 rounded-full px-4 py-2.5 text-left text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311]"
+                className="tm-squash flex w-full items-center gap-3.5 rounded-full px-4 py-2.5 text-left text-[14px] font-medium text-[#2A2420] transition-colors hover:bg-white/55 hover:text-[#151311] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <DotsIcon className="h-[18px] w-[18px] shrink-0 text-[#2E2824]" />
                 <span>More</span>
@@ -390,7 +400,7 @@ export default function HomeDashboard() {
             {/* Grow with The Middleman Card */}
             <div
               className="tm-stagger tm-promo-surface rounded-[22px] px-4 py-4 text-center"
-              style={{ ["--tm-delay" as string]: "140ms" }}
+              style={{ ["--tm-delay" as string]: "130ms" }}
             >
               <div className="mx-auto flex h-10 w-10 items-center justify-center">
                 <RocketIcon className="h-9 w-9 drop-shadow-[0_6px_12px_rgba(235,84,22,0.22)]" />
@@ -405,7 +415,7 @@ export default function HomeDashboard() {
               </p>
               <Link
                 href="/onboarding/seller"
-                className="tm-squash group mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1C1F24] px-4 py-2 text-[12px] font-semibold text-white shadow-[0_8px_18px_rgba(24,27,32,0.22)] hover:bg-[#111317]"
+                className="tm-press-primary group mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1C1F24] px-4 py-2 text-[12px] font-semibold text-white shadow-[0_8px_18px_rgba(24,27,32,0.22)] hover:bg-[#111317] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
               >
                 <span>Learn More</span>
                 <IconSwap>
@@ -422,8 +432,8 @@ export default function HomeDashboard() {
                   ? "Seeded demo profile — click to sign in or view your account"
                   : "View your profile"
               }
-              className="tm-stagger tm-squash tm-glass-card group flex items-center gap-2 rounded-[20px] px-2.5 py-2.5 transition-all hover:bg-white/90"
-              style={{ ["--tm-delay" as string]: "190ms" }}
+              className="tm-stagger tm-squash tm-glass-card group flex items-center gap-2 rounded-[20px] px-2.5 py-2.5 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+              style={{ ["--tm-delay" as string]: "170ms" }}
             >
               {liveUser ? (
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white shadow-sm">
@@ -448,7 +458,7 @@ export default function HomeDashboard() {
                   {profileDisplay.handle}
                 </p>
               </div>
-              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#5D544C] transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#5D544C] transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           </div>
         </aside>
@@ -459,7 +469,10 @@ export default function HomeDashboard() {
               MOBILE TOP HEADER (< lg) — deliberate mobile app header
               ============================================================ */}
           <header className="mb-3.5 flex items-center justify-between gap-2 lg:hidden">
-            <Link href="/" className="inline-flex items-center gap-2.5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+            >
               <MiddlemanMark className="h-9 w-9 shrink-0" />
               <span className="flex flex-col leading-[1.05] tracking-[-0.02em] text-[#171513]">
                 <span className="text-[14.5px] font-extrabold">The</span>
@@ -472,7 +485,7 @@ export default function HomeDashboard() {
                 type="button"
                 onClick={() => setNotificationsOpen(true)}
                 aria-label="Open notifications"
-                className="tm-squash relative flex h-10 w-10 items-center justify-center rounded-full border border-white/85 bg-white/85 text-[#1F1C19] shadow-[0_6px_16px_rgba(176,114,64,0.10)]"
+                className="tm-press-icon relative flex h-10 w-10 items-center justify-center rounded-full border border-white/85 bg-white/85 text-[#1F1C19] shadow-[0_6px_16px_rgba(176,114,64,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <BellIcon className="h-[18px] w-[18px]" />
                 {badgeCount > 0 && (
@@ -483,7 +496,7 @@ export default function HomeDashboard() {
               <Link
                 href={liveUser ? "/profile" : "/signup?mode=signin"}
                 aria-label="Account profile"
-                className="tm-squash relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-[0_6px_16px_rgba(176,114,64,0.12)]"
+                className="tm-press-icon relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-[0_6px_16px_rgba(176,114,64,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 {liveUser ? (
                   <span className="flex h-full w-full items-center justify-center bg-[#FF6A00] text-xs font-bold text-white">
@@ -505,14 +518,11 @@ export default function HomeDashboard() {
           {/* ============================================================
               TOP BAR (Search + Bell + Create Listing CTA)
               ============================================================ */}
-          <header
-            className="tm-stagger mb-4 flex items-center justify-between gap-3"
-            style={{ ["--tm-delay" as string]: "30ms" }}
-          >
+          <header className="mb-4 flex items-center justify-between gap-3">
             {/* Search Pill */}
             <form
               onSubmit={handleSearchSubmit}
-              className="group flex h-[44px] w-full items-center gap-2.5 rounded-full border border-white/90 bg-[#FFFBF7]/88 px-4 shadow-[0_8px_24px_rgba(176,114,64,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md transition-all focus-within:border-[#FF6A00]/45 focus-within:bg-white focus-within:shadow-[0_10px_28px_rgba(255,106,0,0.12)] lg:max-w-[590px]"
+              className="group flex h-[44px] w-full items-center gap-2.5 rounded-full border border-white/90 bg-[#FFFBF7]/88 px-4 shadow-[0_8px_24px_rgba(176,114,64,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-[#FF6A00]/45 focus-within:bg-white focus-within:shadow-[0_10px_28px_rgba(255,106,0,0.12)] lg:max-w-[590px]"
             >
               <SearchIcon className="h-[17px] w-[17px] shrink-0 text-[#5B534B] transition-colors group-focus-within:text-[#FF6A00]" />
               <input
@@ -529,7 +539,7 @@ export default function HomeDashboard() {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Open quick search command palette"
-                className="tm-squash hidden shrink-0 items-center gap-1 rounded-[7px] bg-[#EFE3D7]/85 px-2 py-1 text-[11px] font-semibold text-[#5C534B] hover:bg-[#E7D5C4] sm:inline-flex"
+                className="tm-squash hidden shrink-0 items-center gap-1 rounded-[7px] bg-[#EFE3D7]/85 px-2 py-1 text-[11px] font-semibold text-[#5C534B] hover:bg-[#E7D5C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] sm:inline-flex"
               >
                 <span>⌘</span>
                 <span>K</span>
@@ -542,7 +552,7 @@ export default function HomeDashboard() {
                 type="button"
                 onClick={() => setNotificationsOpen(true)}
                 aria-label={`Notifications${badgeCount > 0 ? `, ${badgeCount} unread` : ""}`}
-                className="tm-squash relative flex h-[44px] w-[44px] items-center justify-center rounded-full border border-white/90 bg-[#FFFBF7]/88 text-[#1B1917] shadow-[0_8px_22px_rgba(176,114,64,0.09)] backdrop-blur-md hover:bg-white"
+                className="tm-press-icon relative flex h-[44px] w-[44px] items-center justify-center rounded-full border border-white/90 bg-[#FFFBF7]/88 text-[#1B1917] shadow-[0_8px_22px_rgba(176,114,64,0.09)] backdrop-blur-md hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <BellIcon className="h-[19px] w-[19px]" />
                 {badgeCount > 0 && (
@@ -552,7 +562,7 @@ export default function HomeDashboard() {
 
               <Link
                 href="/gigs/new"
-                className="tm-edge-glow tm-squash group inline-flex h-[44px] items-center gap-2 rounded-full bg-[#191C21] px-5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(20,23,28,0.22)] hover:bg-[#101216]"
+                className="tm-edge-glow tm-press-primary group inline-flex h-[44px] items-center gap-2 rounded-full bg-[#191C21] px-5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(20,23,28,0.22)] hover:bg-[#101216] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
               >
                 <span>Create Listing</span>
                 <IconSwap direction="up">
@@ -568,15 +578,18 @@ export default function HomeDashboard() {
           <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_316px] xl:grid-cols-[minmax(0,1fr)_350px] xl:gap-5">
             {/* LEFT / CENTER COLUMN */}
             <div className="flex min-w-0 flex-col justify-between gap-4 xl:gap-5">
-              {/* 1. HERO BANNER CARD */}
+              {/* 1. HERO BANNER CARD (Lead entrance at 0ms) */}
               <section
                 aria-label="Featured highlight"
                 className="tm-stagger tm-hero-surface relative overflow-hidden rounded-[24px] px-5 py-5 sm:px-7 sm:py-6 lg:min-h-[296px] lg:px-7 lg:py-7"
-                style={{ ["--tm-delay" as string]: "60ms" }}
+                style={{ ["--tm-delay" as string]: "0ms" }}
               >
                 <div className="relative z-10 grid grid-cols-1 items-center gap-3 md:grid-cols-[1.15fr_0.85fr]">
                   {/* Hero Left Copy */}
-                  <div className="flex flex-col items-start">
+                  <div
+                    key={activeSlide.id}
+                    className={`flex flex-col items-start ${heroSlideChanged ? "tm-hero-slide-enter" : ""}`}
+                  >
                     <span className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/82 px-3 py-1.5 text-[11.5px] font-semibold text-[#241E1A] shadow-[0_4px_12px_rgba(196,105,38,0.08)] backdrop-blur-sm">
                       <span className="h-2 w-2 rounded-full bg-[#FF6A00]" />
                       {activeSlide.badge}
@@ -595,12 +608,18 @@ export default function HomeDashboard() {
 
                     <Link
                       href={activeSlide.ctaHref}
-                      className="tm-edge-glow tm-squash group mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6E0A] to-[#F25A00] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(242,90,0,0.34)]"
+                      className="tm-edge-glow tm-press-primary group mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF6E0A] to-[#F25A00] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(242,90,0,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171513] focus-visible:ring-offset-2"
                     >
                       <span>{activeSlide.ctaLabel}</span>
-                      <IconSwap>
-                        <ArrowRightIcon className="h-4 w-4" />
-                      </IconSwap>
+                      {activeSlide.id === "escrow" ? (
+                        <IconSwap hoverIcon={<ArrowRightIcon className="h-4 w-4" />}>
+                          <LockIcon className="h-4 w-4" />
+                        </IconSwap>
+                      ) : (
+                        <IconSwap>
+                          <ArrowRightIcon className="h-4 w-4" />
+                        </IconSwap>
+                      )}
                     </Link>
                   </div>
 
@@ -610,11 +629,20 @@ export default function HomeDashboard() {
                   </div>
                 </div>
 
-                {/* Carousel Dots */}
+                {/* Carousel Dots (expanded touch target, exact visual pill sizing, arrow-key nav) */}
                 <div
-                  className="relative z-20 mt-4 flex items-center justify-center gap-2 md:absolute md:bottom-3.5 md:left-1/2 md:mt-0 md:-translate-x-1/2"
+                  className="relative z-20 mt-3 flex items-center justify-center md:absolute md:bottom-1.5 md:left-1/2 md:mt-0 md:-translate-x-1/2"
                   role="tablist"
                   aria-label="Hero slides"
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      selectHeroSlide(heroIndex + 1);
+                    } else if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      selectHeroSlide(heroIndex - 1);
+                    }
+                  }}
                 >
                   {HERO_SLIDES.map((slide, idx) => {
                     const isActive = idx === heroIndex;
@@ -625,13 +653,17 @@ export default function HomeDashboard() {
                         role="tab"
                         aria-selected={isActive}
                         aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
-                        onClick={() => setHeroIndex(idx)}
-                        className={`tm-squash h-[6px] rounded-full transition-all duration-300 ${
-                          isActive
-                            ? "w-4 bg-[#1C1B18]"
-                            : "w-[6px] bg-[#1C1B18]/25 hover:bg-[#1C1B18]/45"
-                        }`}
-                      />
+                        onClick={() => selectHeroSlide(idx)}
+                        className="group flex h-7 items-center justify-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1B18]"
+                      >
+                        <span
+                          className={`block h-[6px] rounded-full transition-[width,background-color] duration-250 motion-reduce:transition-none ${
+                            isActive
+                              ? "w-4 bg-[#1C1B18]"
+                              : "w-[6px] bg-[#1C1B18]/25 group-hover:bg-[#1C1B18]/45"
+                          }`}
+                        />
+                      </button>
                     );
                   })}
                 </div>
@@ -656,7 +688,7 @@ export default function HomeDashboard() {
                     </div>
                     <Link
                       href="/payments"
-                      className="group inline-flex items-center gap-1 text-[12px] font-semibold text-[#3C352E] hover:text-[#FF6A00]"
+                      className="group inline-flex items-center gap-1 rounded-md text-[12px] font-semibold text-[#3C352E] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                     >
                       <span>View Wallet</span>
                       <IconSwap>
@@ -670,10 +702,12 @@ export default function HomeDashboard() {
                       amount={walletAmount}
                       className="text-[26px] font-extrabold tracking-[-0.025em] text-[#141312]"
                     />
-                    <span className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-[#15803D]">
-                      <ArrowUpIcon className="h-3 w-3" />
-                      <span>{SEEDED_WALLET.deltaPercent}%</span>
-                    </span>
+                    {walletIsDemo && (
+                      <span className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-[#15803D]">
+                        <ArrowUpIcon className="h-3 w-3" />
+                        <span>{SEEDED_WALLET.deltaPercent}%</span>
+                      </span>
+                    )}
                   </div>
 
                   <WalletSparkline />
@@ -692,11 +726,10 @@ export default function HomeDashboard() {
                 </section>
               </div>
 
-              {/* 2. TRENDING PRODUCTS SECTION */}
+              {/* 2. TRENDING PRODUCTS SECTION (static frame — individual cards stagger once) */}
               <section
                 aria-label="Trending Products"
-                className="tm-stagger tm-glass-card rounded-[24px] p-4 sm:p-5"
-                style={{ ["--tm-delay" as string]: "110ms" }}
+                className="tm-glass-card rounded-[24px] p-4 sm:p-5"
               >
                 <div className="mb-3.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -718,14 +751,14 @@ export default function HomeDashboard() {
                     {savedCount > 0 && (
                       <Link
                         href="/marketplace"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#16A34A]/12 px-2.5 py-1 text-[11px] font-semibold text-[#15803D] transition-colors hover:bg-[#16A34A]/20"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#16A34A]/12 px-2.5 py-1 text-[11px] font-semibold text-[#15803D] transition-colors hover:bg-[#16A34A]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]"
                       >
                         <span>{savedCount} shortlisted</span>
                       </Link>
                     )}
                     <Link
                       href="/marketplace"
-                      className="group inline-flex items-center gap-1 text-[13px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00]"
+                      className="group inline-flex items-center gap-1 rounded-md text-[13px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                     >
                       <span>See all</span>
                       <IconSwap>
@@ -738,18 +771,19 @@ export default function HomeDashboard() {
                 <div className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-4">
                   {products.map((product, index) => {
                     const isSaved = Boolean(savedCartIds[product.id]);
+                    const delayMs = PRODUCT_STAGGER_MS[Math.min(index, PRODUCT_STAGGER_MS.length - 1)];
                     return (
                       <article
                         key={product.id}
                         className="tm-stagger group flex flex-col"
-                        style={{ ["--tm-delay" as string]: `${140 + index * 45}ms` }}
+                        style={{ ["--tm-delay" as string]: `${delayMs}ms` }}
                       >
                         <Link
                           href={product.href}
                           aria-label={product.ariaTitle}
                           className="block rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                         >
-                          <div className="relative aspect-[1.04/1] w-full overflow-hidden rounded-[16px] shadow-[0_8px_20px_rgba(32,24,18,0.10)] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_14px_28px_rgba(32,24,18,0.16)]">
+                          <div className="relative aspect-[1.04/1] w-full overflow-hidden rounded-[16px] shadow-[0_8px_20px_rgba(32,24,18,0.10)] transition-[transform,box-shadow] duration-300 group-hover:shadow-[0_14px_28px_rgba(32,24,18,0.16)] motion-safe:group-hover:-translate-y-1 motion-reduce:transition-none">
                             <ProductThumbnail product={product} />
                           </div>
                           <h3 className="mt-2.5 text-[13.5px] font-semibold leading-[1.3] text-[#1A1816] transition-colors group-hover:text-[#FF6A00]">
@@ -781,7 +815,7 @@ export default function HomeDashboard() {
               <section
                 aria-label="Marketplace Categories"
                 className="tm-stagger tm-glass-card rounded-[24px] p-4 sm:p-5"
-                style={{ ["--tm-delay" as string]: "180ms" }}
+                style={{ ["--tm-delay" as string]: "140ms" }}
               >
                 <div className="mb-3.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -793,7 +827,7 @@ export default function HomeDashboard() {
 
                   <Link
                     href="/browse"
-                    className="group inline-flex items-center gap-1 text-[13px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00]"
+                    className="group inline-flex items-center gap-1 rounded-md text-[13px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                   >
                     <span>See all</span>
                     <IconSwap>
@@ -808,9 +842,9 @@ export default function HomeDashboard() {
                     <Link
                       key={category.id}
                       href={category.href}
-                      className="tm-inner-tile tm-squash group flex items-center justify-start gap-2.5 rounded-[16px] px-3 py-3 text-left md:h-[82px] md:flex-col md:justify-center md:gap-2 md:px-1.5 md:py-2 md:text-center"
+                      className="tm-inner-tile tm-squash group flex items-center justify-start gap-2.5 rounded-[16px] px-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] md:h-[82px] md:flex-col md:justify-center md:gap-2 md:px-1.5 md:py-2 md:text-center"
                     >
-                      <span className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
+                      <span className="shrink-0 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-reduce:transition-none">
                         <CategoryIcon kind={category.icon} className="h-[21px] w-[21px]" />
                       </span>
                       <span className="text-[12px] font-semibold leading-tight tracking-[-0.01em] text-[#231F1C] md:whitespace-nowrap md:text-[11px] xl:text-[11.5px]">
@@ -831,7 +865,7 @@ export default function HomeDashboard() {
               <section
                 aria-label="Quick Actions"
                 className="tm-stagger tm-glass-card hidden rounded-[24px] p-4 xl:p-5 lg:block"
-                style={{ ["--tm-delay" as string]: "90ms" }}
+                style={{ ["--tm-delay" as string]: "55ms" }}
               >
                 <div className="mb-3.5 flex items-center gap-2">
                   <BoltIcon className="h-5 w-5 text-[#FF6A00]" />
@@ -846,7 +880,7 @@ export default function HomeDashboard() {
               <section
                 aria-label="Your Wallet"
                 className="tm-stagger tm-wallet-surface relative hidden overflow-hidden rounded-[24px] p-4 xl:p-5 lg:block"
-                style={{ ["--tm-delay" as string]: "140ms" }}
+                style={{ ["--tm-delay" as string]: "100ms" }}
               >
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -857,7 +891,7 @@ export default function HomeDashboard() {
                   </div>
                   <Link
                     href="/payments"
-                    className="group inline-flex items-center gap-1 text-[12px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00]"
+                    className="group inline-flex items-center gap-1 rounded-md text-[12px] font-medium text-[#3C352E] transition-colors hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                   >
                     <span>View Wallet</span>
                     <IconSwap>
@@ -871,10 +905,12 @@ export default function HomeDashboard() {
                     amount={walletAmount}
                     className="text-[26px] font-extrabold tracking-[-0.03em] text-[#141312] xl:text-[28px]"
                   />
-                  <span className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#15803D]">
-                    <ArrowUpIcon className="h-3.5 w-3.5" />
-                    <span>{SEEDED_WALLET.deltaPercent}%</span>
-                  </span>
+                  {walletIsDemo && (
+                    <span className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#15803D]">
+                      <ArrowUpIcon className="h-3.5 w-3.5" />
+                      <span>{SEEDED_WALLET.deltaPercent}%</span>
+                    </span>
+                  )}
                 </div>
 
                 {walletIsDemo && (
@@ -889,8 +925,8 @@ export default function HomeDashboard() {
               {/* 3. DARK "SECURE & TRUSTED" CARD */}
               <Link
                 href="/disputes"
-                className="tm-stagger tm-squash group flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#202429] to-[#16191D] px-5 py-4 text-white shadow-[0_14px_30px_rgba(20,22,26,0.18)]"
-                style={{ ["--tm-delay" as string]: "180ms" }}
+                className="tm-stagger tm-squash group flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#202429] to-[#16191D] px-5 py-4 text-white shadow-[0_14px_30px_rgba(20,22,26,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+                style={{ ["--tm-delay" as string]: "170ms" }}
               >
                 <ShieldCheckIcon className="h-9 w-9 shrink-0 drop-shadow-[0_4px_10px_rgba(34,197,94,0.28)]" />
                 <div className="min-w-0 flex-1">
@@ -911,8 +947,8 @@ export default function HomeDashboard() {
               {/* 4. "THE MIDDLEMAN FOR BUSINESSES" DARK GREEN CARD */}
               <Link
                 href="/about"
-                className="tm-stagger tm-squash group relative flex min-h-[168px] flex-1 flex-col justify-between overflow-hidden rounded-[24px] bg-[#103028] p-5 text-white shadow-[0_16px_34px_rgba(12,40,32,0.22)]"
-                style={{ ["--tm-delay" as string]: "220ms" }}
+                className="tm-stagger tm-squash group relative flex min-h-[168px] flex-1 flex-col justify-between overflow-hidden rounded-[24px] bg-[#103028] p-5 text-white shadow-[0_16px_34px_rgba(12,40,32,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+                style={{ ["--tm-delay" as string]: "195ms" }}
               >
                 {/* Right-side architectural tower photo revealed in a graceful curve */}
                 <div
@@ -928,7 +964,7 @@ export default function HomeDashboard() {
                     fill
                     priority
                     sizes="(max-width: 1024px) 55vw, 220px"
-                    className="object-cover object-center brightness-105 contrast-[1.04] transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="object-cover object-center brightness-105 contrast-[1.04] transition-transform duration-500 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                   />
                   <div
                     className="absolute inset-0"
@@ -973,7 +1009,7 @@ export default function HomeDashboard() {
                 </div>
                 <Link
                   href="/onboarding/seller"
-                  className="tm-squash shrink-0 rounded-full bg-[#1C1F24] px-3.5 py-2 text-[12px] font-semibold text-white"
+                  className="tm-press-primary shrink-0 rounded-full bg-[#1C1F24] px-3.5 py-2 text-[12px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                 >
                   Learn More
                 </Link>
@@ -995,7 +1031,7 @@ export default function HomeDashboard() {
           <Link
             href="/"
             aria-current="page"
-            className="tm-squash flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold text-[#FF6A00]"
+            className="tm-squash flex flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-bold text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             <HomeFilledIcon className="h-5 w-5" />
             <span>Home</span>
@@ -1003,7 +1039,7 @@ export default function HomeDashboard() {
 
           <Link
             href="/marketplace"
-            className="tm-squash flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513]"
+            className="tm-squash flex flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             <GridIcon className="h-5 w-5" />
             <span>Market</span>
@@ -1013,7 +1049,7 @@ export default function HomeDashboard() {
             <Link
               href="/gigs/new"
               aria-label="Create Listing"
-              className="tm-edge-glow tm-squash -mt-7 flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 border-[#FFF9F4] bg-gradient-to-br from-[#FF7414] to-[#EF5600] text-white shadow-[0_10px_24px_rgba(242,90,0,0.4)]"
+              className="tm-edge-glow tm-press-primary -mt-7 flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 border-[#FFF9F4] bg-gradient-to-br from-[#FF7414] to-[#EF5600] text-white shadow-[0_10px_24px_rgba(242,90,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171513] focus-visible:ring-offset-2"
             >
               <PlusIcon className="h-6 w-6" />
             </Link>
@@ -1021,7 +1057,7 @@ export default function HomeDashboard() {
 
           <Link
             href="/orders"
-            className="tm-squash flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513]"
+            className="tm-squash flex flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             <BagIcon className="h-5 w-5" />
             <span>Orders</span>
@@ -1030,7 +1066,7 @@ export default function HomeDashboard() {
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="tm-squash flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513]"
+            className="tm-squash flex flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium text-[#5D544C] hover:text-[#171513] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             <DotsIcon className="h-5 w-5" />
             <span>More</span>
@@ -1064,9 +1100,9 @@ function QuickActionsGrid({ compact = false }: { compact?: boolean }) {
     <div className="grid grid-cols-2 gap-3">
       <Link
         href="/gigs/new"
-        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center`}
+        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]`}
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FF7B1C] to-[#F25A00] text-white shadow-[0_6px_14px_rgba(242,90,0,0.3)] transition-transform duration-200 group-hover:scale-105">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FF7B1C] to-[#F25A00] text-white shadow-[0_6px_14px_rgba(242,90,0,0.3)] transition-transform duration-200 motion-safe:group-hover:scale-105 motion-reduce:transition-none">
           <PlusIcon className="h-[18px] w-[18px]" />
         </span>
         <span className="text-[12.5px] font-semibold leading-[1.2] text-[#1C1917]">
@@ -1078,9 +1114,9 @@ function QuickActionsGrid({ compact = false }: { compact?: boolean }) {
 
       <Link
         href="/marketplace"
-        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center`}
+        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]`}
       >
-        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 group-hover:-translate-y-0.5">
+        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-reduce:transition-none">
           <BagIcon className="h-6 w-6" />
         </span>
         <span className="text-[12.5px] font-semibold leading-[1.2] text-[#1C1917]">
@@ -1092,9 +1128,9 @@ function QuickActionsGrid({ compact = false }: { compact?: boolean }) {
 
       <Link
         href="/orders"
-        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center`}
+        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]`}
       >
-        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 group-hover:-translate-y-0.5">
+        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-reduce:transition-none">
           <TagFilledIcon className="h-6 w-6" />
         </span>
         <span className="text-[12.5px] font-semibold leading-[1.2] text-[#1C1917]">
@@ -1104,9 +1140,9 @@ function QuickActionsGrid({ compact = false }: { compact?: boolean }) {
 
       <Link
         href="/payments"
-        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center`}
+        className={`tm-inner-tile tm-squash group flex ${tileHeight} flex-col items-center justify-center gap-2 rounded-[18px] px-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]`}
       >
-        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 group-hover:-translate-y-0.5">
+        <span className="flex h-9 w-9 items-center justify-center text-[#23262C] transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-reduce:transition-none">
           <WalletFilledIcon className="h-6 w-6" />
         </span>
         <span className="text-[12.5px] font-semibold leading-[1.2] text-[#1C1917]">

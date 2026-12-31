@@ -50,7 +50,7 @@ export function HeroLaptopScene({ slideIndex = 0 }: { slideIndex?: number }) {
 
       {/* 3/4 Perspective Laptop Assembly */}
       <div
-        className="relative mx-auto flex h-full w-full items-center justify-center pt-2 pr-4"
+        className="tm-laptop-stage relative mx-auto flex h-full w-full items-center justify-center pt-2 pr-4"
         style={{
           transform:
             slideIndex === 1
@@ -58,7 +58,6 @@ export function HeroLaptopScene({ slideIndex = 0 }: { slideIndex?: number }) {
               : slideIndex === 2
               ? "translateY(-3px) rotate(-0.6deg)"
               : "translateY(0)",
-          transition: "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <div className="relative w-full max-w-[395px]">

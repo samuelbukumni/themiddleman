@@ -71,14 +71,14 @@ export function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#1A1410]/45 px-4 pt-16 backdrop-blur-sm sm:pt-24"
+      className="tm-overlay-backdrop fixed inset-0 z-50 flex items-start justify-center bg-[#1A1410]/45 px-4 pt-16 backdrop-blur-sm sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Search The Middleman"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-[22px] border border-white/80 bg-[#FFFBF7] shadow-[0_32px_80px_rgba(32,19,8,0.28)]"
+        className="tm-overlay-panel w-full max-w-xl overflow-hidden rounded-[22px] border border-white/80 bg-[#FFFBF7] shadow-[0_32px_80px_rgba(32,19,8,0.28)]"
         onClick={(e) => e.stopPropagation()}
       >
         <form onSubmit={handleSubmit} className="flex items-center gap-3 border-b border-[#EFE3D7] px-4 py-3.5">
@@ -96,7 +96,7 @@ export function CommandPaletteModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-[#F2E5D9] px-2 py-1 text-[11px] font-semibold text-[#5E544C] hover:bg-[#E8D7C8]"
+            className="tm-squash rounded-md bg-[#F2E5D9] px-2 py-1 text-[11px] font-semibold text-[#5E544C] hover:bg-[#E8D7C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             ESC
           </button>
@@ -114,7 +114,7 @@ export function CommandPaletteModal({
                     key={item.id}
                     href={item.href}
                     onClick={onClose}
-                    className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[#FDEEE0]"
+                    className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[#FDEEE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                   >
                     <div>
                       <p className="font-semibold text-[#1A1816]">{item.ariaTitle}</p>
@@ -143,7 +143,7 @@ export function CommandPaletteModal({
                     key={cat.id}
                     href={cat.href}
                     onClick={onClose}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2A2420] transition-colors hover:bg-[#FDEEE0]"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2A2420] transition-colors hover:bg-[#FDEEE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                   >
                     <CategoryIcon kind={cat.icon} className="h-4 w-4 shrink-0" />
                     <span className="truncate">{cat.label}</span>
@@ -168,7 +168,7 @@ export function CommandPaletteModal({
                   key={action.href}
                   href={action.href}
                   onClick={onClose}
-                  className="group flex items-center justify-between rounded-xl border border-[#F0E3D6] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] transition-colors hover:border-[#FF6A00]/40 hover:text-[#FF6A00]"
+                  className="group flex items-center justify-between rounded-xl border border-[#F0E3D6] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] transition-colors hover:border-[#FF6A00]/40 hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                 >
                   <span>{action.label}</span>
                   <IconSwap>
@@ -199,18 +199,27 @@ export function NotificationsPopover({
   onToggleRead: (id: string) => void;
   liveUnreadCount: number | null;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-end bg-black/15 p-4 pt-20 sm:pr-8"
+      className="tm-overlay-backdrop fixed inset-0 z-50 flex items-start justify-end bg-black/15 p-4 pt-20 sm:pr-8"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Notifications"
     >
       <div
-        className="w-full max-w-sm overflow-hidden rounded-[22px] border border-white/85 bg-[#FFFBF7]/98 shadow-[0_24px_60px_rgba(40,22,10,0.22)] backdrop-blur-xl"
+        className="tm-overlay-panel w-full max-w-sm overflow-hidden rounded-[22px] border border-white/85 bg-[#FFFBF7]/98 shadow-[0_24px_60px_rgba(40,22,10,0.22)] backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#EFE3D7] px-4 py-3.5">
@@ -225,7 +234,7 @@ export function NotificationsPopover({
           <Link
             href="/messages"
             onClick={onClose}
-            className="text-xs font-semibold text-[#FF6A00] hover:underline"
+            className="rounded-md px-1.5 py-0.5 text-xs font-semibold text-[#FF6A00] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             Open Inbox
           </Link>
@@ -242,7 +251,11 @@ export function NotificationsPopover({
                 }`}
               >
                 <div className="min-w-0 flex-1">
-                  <Link href={item.href} onClick={onClose} className="block">
+                  <Link
+                    href={item.href}
+                    onClick={onClose}
+                    className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+                  >
                     <p className="text-xs font-semibold text-[#1A1816]">{item.title}</p>
                     <p className="mt-0.5 text-[11.5px] leading-snug text-[#685E56]">{item.body}</p>
                     <span className="mt-1 inline-block text-[10.5px] font-medium text-[#9A8C80]">
@@ -276,18 +289,27 @@ export function MoreMenuPopover({
   open: boolean;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/20 p-4 backdrop-blur-[2px] md:items-center md:justify-start md:pl-[258px]"
+      className="tm-overlay-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/20 p-4 backdrop-blur-[2px] md:items-center md:justify-start md:pl-[258px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="More navigation links"
     >
       <div
-        className="w-full max-w-xs overflow-hidden rounded-[22px] border border-white/85 bg-[#FFFBF7] p-2 shadow-[0_24px_60px_rgba(32,18,8,0.22)]"
+        className="tm-overlay-panel w-full max-w-xs overflow-hidden rounded-[22px] border border-white/85 bg-[#FFFBF7] p-2 shadow-[0_24px_60px_rgba(32,18,8,0.22)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-3 py-2">
@@ -295,7 +317,7 @@ export function MoreMenuPopover({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-2 py-0.5 text-xs font-semibold text-[#6F655C] hover:bg-[#F3E6DA]"
+            className="tm-squash rounded-lg px-2 py-0.5 text-xs font-semibold text-[#6F655C] hover:bg-[#F3E6DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
           >
             Close
           </button>
@@ -306,7 +328,7 @@ export function MoreMenuPopover({
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className="group flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE0]"
+              className="group flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
             >
               <div>
                 <p className="text-[13px] font-semibold text-[#1A1816]">{item.label}</p>

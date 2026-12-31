@@ -53,6 +53,12 @@ function LoadingState() {
   );
 }
 
+const CARD_STAGGER_MS = [0, 50, 90, 125, 155, 180] as const;
+
+function getCardStaggerDelay(index: number): number {
+  return CARD_STAGGER_MS[Math.min(index, CARD_STAGGER_MS.length - 1)];
+}
+
 export default function MarketplacePage() {
   const searchParams = useSearchParams();
   const [gigs, setGigs] = useState<GigRow[]>([]);
@@ -133,59 +139,58 @@ export default function MarketplacePage() {
       <SiteHeader />
 
       <div className="mp-content mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
-        <FadeIn direction="up" duration={600}>
-          {/* Hero panel — stacks vertically on mobile, row on desktop */}
-          <div className="rounded-3xl border border-line bg-white/75 p-5 shadow-[0_18px_50px_rgba(31,21,12,.08)] backdrop-blur-sm sm:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <p className="max-w-md text-[13px] text-slate sm:text-sm">
-                Verified digital products and code, payment-protected, Nigeria-wide
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search products, code, templates, sellers"
-                  className="w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm text-bone placeholder-slate shadow-sm transition-colors focus:border-ember focus:outline-none sm:w-72 lg:w-80"
-                />
-                <Link
-                  href="/gigs/new"
-                  className="shrink-0 rounded-full bg-ember px-5 py-2.5 text-center text-[13px] font-semibold text-ink shadow-lg shadow-ember/20 transition-all hover:-translate-y-0.5 hover:bg-ember/90"
-                >
-                  List a product
-                </Link>
-              </div>
+        {/* Hero panel — stacks vertically on mobile, row on desktop */}
+        <div className="rounded-3xl border border-line bg-white/75 p-5 shadow-[0_18px_50px_rgba(31,21,12,.08)] backdrop-blur-sm sm:p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <p className="max-w-md text-[13px] text-slate sm:text-sm">
+              Verified digital products and code, payment-protected, Nigeria-wide
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search products, code, templates, sellers"
+                aria-label="Search products, code, templates, sellers"
+                className="w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm text-bone placeholder-slate shadow-sm transition-colors focus:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember/30 sm:w-72 lg:w-80"
+              />
+              <Link
+                href="/gigs/new"
+                className="shrink-0 rounded-full bg-ember px-5 py-2.5 text-center text-[13px] font-semibold text-ink shadow-lg shadow-ember/20 transition-[transform,background-color,box-shadow] duration-200 hover:bg-ember/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.97]"
+              >
+                List a product
+              </Link>
             </div>
           </div>
-        </FadeIn>
+        </div>
 
-        <FadeIn direction="up" delay={100} duration={600}>
-          {/* Category tabs — hidden scrollbar on mobile */}
-          <div className="no-scrollbar mb-8 mt-6 flex gap-3 overflow-x-auto pb-1">
-            {CATEGORIES.map((category) => {
-              const active = activeCategory === category.value;
-              return (
-                <button
-                  key={category.value}
-                  onClick={() => setActiveCategory(category.value)}
-                  className={
-                    "mp-tab whitespace-nowrap rounded-full border px-4 py-2 text-[13px] transition-all " +
-                    (active
-                      ? "border-ember bg-ember font-semibold text-ink shadow-sm"
-                      : "border-line bg-white/70 text-slate hover:border-ember/30 hover:text-bone")
-                  }
-                >
-                  {category.label}
-                </button>
-              );
-            })}
-          </div>
-        </FadeIn>
+        {/* Category tabs — immediate interaction, hidden scrollbar on mobile */}
+        <div className="no-scrollbar mb-8 mt-6 flex gap-3 overflow-x-auto pb-1">
+          {CATEGORIES.map((category) => {
+            const active = activeCategory === category.value;
+            return (
+              <button
+                key={category.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActiveCategory(category.value)}
+                className={
+                  "mp-tab whitespace-nowrap rounded-full border px-4 py-2 text-[13px] transition-[transform,background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1 motion-safe:active:scale-[0.97] " +
+                  (active
+                    ? "border-ember bg-ember font-semibold text-ink shadow-sm"
+                    : "border-line bg-white/70 text-slate hover:border-ember/30 hover:text-bone")
+                }
+              >
+                {category.label}
+              </button>
+            );
+          })}
+        </div>
 
         {loading && <LoadingState />}
 
         {!loading && fetchError && (
-          <FadeIn direction="up">
+          <FadeIn direction="up" duration={320}>
             <div className="rounded-2xl border border-line bg-white/80 p-5 text-sm text-slate shadow-sm">
               Couldn&apos;t load products right now ({fetchError}). This usually means{" "}
               <code className="text-ember">supabase/schema.sql</code> hasn&apos;t been run against your
@@ -195,7 +200,7 @@ export default function MarketplacePage() {
         )}
 
         {!loading && !fetchError && filteredGigs.length === 0 && (
-          <FadeIn direction="up">
+          <FadeIn direction="up" duration={320}>
             <p className="text-sm text-slate">
               No products match that search yet. Try a different term or category.
             </p>
@@ -205,7 +210,12 @@ export default function MarketplacePage() {
         {!loading && !fetchError && filteredGigs.length > 0 && (
           <div className={gridClass}>
             {filteredGigs.map((gig, index) => (
-              <FadeIn key={gig.id} delay={index * 75} direction="up" duration={600}>
+              <FadeIn
+                key={gig.id}
+                delay={getCardStaggerDelay(index)}
+                direction="up"
+                duration={380}
+              >
                 <GigCard gig={gig as CardGig} rating={ratings[gig.id] as CardRating | undefined} />
               </FadeIn>
             ))}

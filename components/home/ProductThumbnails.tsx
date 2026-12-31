@@ -31,7 +31,7 @@ export function ProductThumbnail({ product }: { product: DemoProduct }) {
           <svg
             viewBox="0 0 64 64"
             fill="none"
-            className="h-[58%] w-[58%] drop-shadow-[0_0_14px_rgba(56,189,248,0.55)] transition-transform duration-300 group-hover:scale-105"
+            className="h-[58%] w-[58%] drop-shadow-[0_0_14px_rgba(56,189,248,0.55)] transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
             aria-hidden="true"
           >
             <path
@@ -87,7 +87,7 @@ export function ProductThumbnail({ product }: { product: DemoProduct }) {
 
         {/* Centered floating glossy dark Pro tile */}
         <div className="relative flex h-full w-full items-center justify-center">
-          <div className="flex h-[60%] w-[56%] flex-col items-center justify-center rounded-[14px] border border-white/15 bg-[#1B1D22]/92 shadow-[0_14px_28px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.03]">
+          <div className="flex h-[60%] w-[56%] flex-col items-center justify-center rounded-[14px] border border-white/15 bg-[#1B1D22]/92 shadow-[0_14px_28px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none">
             {/* Orange crown icon */}
             <svg viewBox="0 0 28 22" fill="none" className="mb-1 h-4 w-5" aria-hidden="true">
               <path
@@ -113,7 +113,7 @@ export function ProductThumbnail({ product }: { product: DemoProduct }) {
           alt="Web Dev Course studio laptop preview"
           fill
           sizes="(max-width: 768px) 45vw, 210px"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none"
         />
       </div>
     );
@@ -131,7 +131,7 @@ export function ProductThumbnail({ product }: { product: DemoProduct }) {
         <svg
           viewBox="0 0 80 60"
           fill="none"
-          className="h-[52%] w-[64%] transition-transform duration-300 group-hover:scale-105"
+          className="h-[52%] w-[64%] transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
           aria-hidden="true"
         >
           <path

@@ -44,14 +44,17 @@ export function MiddlemanMark({ className = "h-9 w-9" }: { className?: string })
 }
 
 /**
- * Dual-layer hover icon swapper: slides primary icon out and secondary in on group hover.
+ * Dual-layer hover/focus icon swapper: slides primary icon out and secondary in.
+ * Pass `hoverIcon` to swap to a distinct icon, or omit to loop the same icon.
  */
 export function IconSwap({
   children,
+  hoverIcon,
   className = "",
   direction = "right",
 }: {
   children: React.ReactNode;
+  hoverIcon?: React.ReactNode;
   className?: string;
   direction?: "right" | "up";
 }) {
@@ -61,13 +64,14 @@ export function IconSwap({
       aria-hidden="true"
     >
       <span className="tm-icon-swap-a">{children}</span>
-      <span className="tm-icon-swap-b">{children}</span>
+      <span className="tm-icon-swap-b">{hoverIcon ?? children}</span>
     </span>
   );
 }
 
 /**
  * Ring-to-checkbox completion toggle button (used for product cart shortlist & notification check).
+ * Keeps both icon layers mounted so toggling in either direction is smooth and interrupt-safe.
  */
 export function RingToCheckButton({
   checked,
@@ -91,7 +95,7 @@ export function RingToCheckButton({
       onClick={onClick}
       aria-label={ariaLabel}
       aria-pressed={checked}
-      className={`tm-squash relative inline-flex shrink-0 items-center justify-center rounded-full border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-1 ${dims} ${
+      className={`tm-press-icon relative inline-flex shrink-0 items-center justify-center rounded-full border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-1 ${dims} ${
         checked
           ? "border-[#16A34A] bg-[#16A34A] text-white shadow-[0_6px_16px_rgba(22,163,74,0.28)]"
           : "border-[#EADAC9] bg-[#FDF5ED] text-[#352E28] hover:border-[#FF6A00]/45 hover:bg-white hover:text-[#FF6A00]"
@@ -115,7 +119,11 @@ export function RingToCheckButton({
         />
       </svg>
 
-      {checked ? (
+      <span
+        className="tm-toggle-layer tm-toggle-layer-checked z-10"
+        data-active={checked ? "true" : "false"}
+        aria-hidden="true"
+      >
         <svg
           width={size === "sm" ? "13" : "15"}
           height={size === "sm" ? "13" : "15"}
@@ -125,16 +133,18 @@ export function RingToCheckButton({
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="tm-check-pop relative z-10"
-          aria-hidden="true"
         >
-          <path d="M5 13l4 4L19 7" className="tm-check-path" />
+          <path d="M5 13l4 4L19 7" className={checked ? "tm-check-path" : ""} />
         </svg>
-      ) : (
-        <span className="relative z-10 flex items-center justify-center">
-          {idleIcon ?? <CartOutlineIcon className="h-4 w-4" />}
-        </span>
-      )}
+      </span>
+
+      <span
+        className="tm-toggle-layer tm-toggle-layer-idle z-10"
+        data-active={checked ? "false" : "true"}
+        aria-hidden="true"
+      >
+        {idleIcon ?? <CartOutlineIcon className="h-4 w-4" />}
+      </span>
     </button>
   );
 }

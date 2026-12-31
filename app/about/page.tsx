@@ -46,8 +46,18 @@ export default function AboutPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/marketplace" className="rounded-full bg-ember px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-ember/90">Browse the marketplace</Link>
-          <Link href="/signup" className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-bone transition-colors hover:border-ember/40">Create an account</Link>
+          <Link
+            href="/marketplace"
+            className="rounded-full bg-ember px-6 py-3 text-sm font-bold text-ink transition-[transform,background-color] duration-200 hover:bg-ember/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.97]"
+          >
+            Browse the marketplace
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-bone transition-[transform,border-color] duration-200 hover:border-ember/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 motion-safe:active:scale-[0.98]"
+          >
+            Create an account
+          </Link>
         </div>
       </div>
     </main>
