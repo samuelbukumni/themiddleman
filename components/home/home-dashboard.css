@@ -68,11 +68,11 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-/* 1. Stagger card entrances */
+/* 1. Stagger card entrances (opt-in motion so reduced-motion never flashes opacity: 0) */
 @keyframes tm-card-enter {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.988);
+    transform: translateY(10px) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -80,9 +80,64 @@
   }
 }
 
-.tm-stagger {
-  animation: tm-card-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: var(--tm-delay, 0ms);
+@media (prefers-reduced-motion: no-preference) {
+  .tm-stagger {
+    animation: tm-card-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--tm-delay, 0ms);
+  }
+}
+
+/* 1b. Hero slide content crossfade & laptop posture transition */
+@keyframes tm-hero-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tm-hero-slide-enter {
+    animation: tm-hero-slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tm-laptop-stage {
+    transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* 1c. Overlay modal & popover entrances */
+@keyframes tm-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tm-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tm-overlay-backdrop {
+    animation: tm-backdrop-in 160ms ease-out both;
+  }
+
+  .tm-overlay-panel {
+    animation: tm-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 /* 2. Edge glow on primary CTA hover */
@@ -108,7 +163,7 @@
   );
   opacity: 0;
   filter: blur(7px);
-  transition: opacity 280ms ease;
+  transition: opacity 260ms ease;
 }
 
 .tm-edge-glow::after {
@@ -130,13 +185,12 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 260ms ease;
+  transition: opacity 240ms ease;
 }
 
 .tm-edge-glow:hover::before,
 .tm-edge-glow:focus-visible::before {
   opacity: 0.85;
-  animation: tm-glow-spin 3.2s linear infinite;
 }
 
 .tm-edge-glow:hover::after,
@@ -156,27 +210,81 @@
   }
 }
 
-/* 3. Disney-style squash-and-stretch on buttons/toggles */
-.tm-squash {
+@media (prefers-reduced-motion: no-preference) {
+  .tm-edge-glow:hover::before,
+  .tm-edge-glow:focus-visible::before {
+    animation: tm-glow-spin 3.2s linear infinite;
+  }
+}
+
+/* 3. Tactile hover & press feedback (uniform scale — no typography distortion) */
+.tm-squash,
+.tm-press-primary,
+.tm-press-icon {
   transition:
-    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 240ms ease,
-    color 200ms ease;
-  will-change: transform;
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    color 180ms ease;
 }
 
-.tm-squash:hover {
-  transform: translateY(-1.5px) scale(1.015, 1.015);
+@media (prefers-reduced-motion: no-preference) {
+  .tm-squash {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms ease,
+      color 180ms ease;
+  }
+
+  .tm-squash:hover {
+    transform: translateY(-1px);
+  }
+
+  .tm-squash:active {
+    transform: translateY(0) scale(0.985);
+    transition-duration: 90ms;
+  }
+
+  .tm-press-primary {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms ease,
+      color 180ms ease;
+  }
+
+  .tm-press-primary:hover {
+    transform: translateY(-1.5px);
+  }
+
+  .tm-press-primary:active {
+    transform: translateY(0.5px) scale(0.975);
+    transition-duration: 90ms;
+  }
+
+  .tm-press-icon {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms ease,
+      color 180ms ease;
+  }
+
+  .tm-press-icon:hover {
+    transform: translateY(-1px) scale(1.03);
+  }
+
+  .tm-press-icon:active {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+  }
 }
 
-.tm-squash:active {
-  transform: translateY(1px) scaleX(1.065) scaleY(0.91);
-  transition-duration: 90ms;
-}
-
-/* 4. Icon swap on hover */
+/* 4. Icon swap on hover & focus-visible */
 .tm-icon-swap {
   position: relative;
   display: inline-flex;
@@ -192,7 +300,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
 }
 
 .tm-icon-swap-b {
@@ -201,65 +308,94 @@
   opacity: 0;
 }
 
-.tm-icon-swap-right .tm-icon-swap-b {
-  transform: translateX(-115%);
+@media (prefers-reduced-motion: no-preference) {
+  .tm-icon-swap-a,
+  .tm-icon-swap-b {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+
+  .tm-icon-swap-right .tm-icon-swap-b {
+    transform: translateX(-115%);
+  }
+
+  .group:hover .tm-icon-swap-right .tm-icon-swap-a,
+  .group:focus-visible .tm-icon-swap-right .tm-icon-swap-a,
+  .tm-edge-glow:hover .tm-icon-swap-right .tm-icon-swap-a,
+  .tm-edge-glow:focus-visible .tm-icon-swap-right .tm-icon-swap-a {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+
+  .group:hover .tm-icon-swap-right .tm-icon-swap-b,
+  .group:focus-visible .tm-icon-swap-right .tm-icon-swap-b,
+  .tm-edge-glow:hover .tm-icon-swap-right .tm-icon-swap-b,
+  .tm-edge-glow:focus-visible .tm-icon-swap-right .tm-icon-swap-b {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .tm-icon-swap-up .tm-icon-swap-b {
+    transform: translateY(115%);
+  }
+
+  .group:hover .tm-icon-swap-up .tm-icon-swap-a,
+  .group:focus-visible .tm-icon-swap-up .tm-icon-swap-a {
+    transform: translateY(-115%);
+    opacity: 0;
+  }
+
+  .group:hover .tm-icon-swap-up .tm-icon-swap-b,
+  .group:focus-visible .tm-icon-swap-up .tm-icon-swap-b {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
-.group:hover .tm-icon-swap-right .tm-icon-swap-a,
-.tm-edge-glow:hover .tm-icon-swap-right .tm-icon-swap-a {
-  transform: translateX(115%);
-  opacity: 0;
-}
-
-.group:hover .tm-icon-swap-right .tm-icon-swap-b,
-.tm-edge-glow:hover .tm-icon-swap-right .tm-icon-swap-b {
-  transform: translateX(0);
-  opacity: 1;
-}
-
-.tm-icon-swap-up .tm-icon-swap-b {
-  transform: translateY(115%);
-}
-
-.group:hover .tm-icon-swap-up .tm-icon-swap-a {
-  transform: translateY(-115%);
-  opacity: 0;
-}
-
-.group:hover .tm-icon-swap-up .tm-icon-swap-b {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-/* 5. Odometer roll on wallet balance */
+/* 5. Odometer roll on wallet balance (static exact value by default; rolls under no-preference) */
 .tm-odometer-strip {
-  transition: transform 860ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  transform: translateY(var(--tm-odo-to, 0em));
 }
 
-/* 6. Ring-to-checkbox completion state */
+@keyframes tm-odo-enter {
+  from {
+    transform: translateY(var(--tm-odo-from, 0em));
+  }
+  to {
+    transform: translateY(var(--tm-odo-to, 0em));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tm-odometer-strip {
+    animation: tm-odo-enter 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--tm-odo-delay, 0ms);
+    transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--tm-odo-delay, 0ms);
+    will-change: transform;
+  }
+}
+
+/* 6. Ring-to-checkbox dual-layer icon swap & completion state */
 .tm-ring-stroke {
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
-  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease;
 }
 
-@keyframes tm-check-spring {
-  0% {
-    transform: scale(0.45);
-    opacity: 0;
-  }
-  58% {
-    transform: scaleX(1.18) scaleY(0.86);
-    opacity: 1;
-  }
-  82% {
-    transform: scaleX(0.94) scaleY(1.06);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+.tm-toggle-layer {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tm-toggle-layer[data-active="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tm-toggle-layer[data-active="true"] {
+  opacity: 1;
 }
 
 @keyframes tm-check-draw {
@@ -271,17 +407,37 @@
   }
 }
 
-.tm-check-pop {
-  animation: tm-check-spring 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .tm-ring-stroke {
+    transition: stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1), stroke 200ms ease;
+  }
+
+  .tm-toggle-layer {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .tm-toggle-layer-idle[data-active="false"] {
+    transform: scale(0.6) rotate(-14deg);
+  }
+
+  .tm-toggle-layer-checked[data-active="false"] {
+    transform: scale(0.55) rotate(12deg);
+  }
+
+  .tm-toggle-layer[data-active="true"] {
+    transform: scale(1) rotate(0deg);
+  }
+
+  .tm-check-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+    animation: tm-check-draw 240ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+  }
 }
 
-.tm-check-path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 0;
-  animation: tm-check-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-}
-
-/* Subtle ambient float on hero frosted chips */
+/* Subtle ambient float on hero frosted chips (opt-in motion only) */
 @keyframes tm-chip-bob {
   0%, 100% {
     transform: translateY(0);
@@ -291,51 +447,38 @@
   }
 }
 
-.tm-float-chip-1 {
-  animation: tm-chip-bob 4.8s ease-in-out infinite;
-}
-.tm-float-chip-2 {
-  animation: tm-chip-bob 5.4s ease-in-out 0.7s infinite;
-}
-.tm-float-chip-3 {
-  animation: tm-chip-bob 5.1s ease-in-out 1.4s infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .tm-float-chip-1 {
+    animation: tm-chip-bob 4.8s ease-in-out infinite;
+  }
+  .tm-float-chip-2 {
+    animation: tm-chip-bob 5.4s ease-in-out 0.7s infinite;
+  }
+  .tm-float-chip-3 {
+    animation: tm-chip-bob 5.1s ease-in-out 1.4s infinite;
+  }
 }
 
-/* Reduced motion compliance */
+/* Explicit reduced motion safeguard */
 @media (prefers-reduced-motion: reduce) {
-  .tm-stagger {
-    opacity: 1 !important;
-    animation: none !important;
-    transform: none !important;
-  }
+  .tm-stagger,
+  .tm-hero-slide-enter,
+  .tm-overlay-backdrop,
+  .tm-overlay-panel,
   .tm-edge-glow::before,
   .tm-edge-glow::after,
   .tm-float-chip-1,
   .tm-float-chip-2,
   .tm-float-chip-3,
-  .tm-check-pop,
+  .tm-odometer-strip,
   .tm-check-path {
     animation: none !important;
   }
-  .tm-squash:hover,
-  .tm-squash:active,
-  .tm-odometer-strip,
-  .tm-icon-swap-a,
-  .tm-icon-swap-b,
-  .tm-ring-stroke {
-    transition: none !important;
-  }
-  .tm-squash:hover,
-  .tm-squash:active {
+
+  .tm-squash,
+  .tm-press-primary,
+  .tm-press-icon,
+  .tm-laptop-stage {
     transform: none !important;
-  }
-  .group:hover .tm-icon-swap-a,
-  .tm-edge-glow:hover .tm-icon-swap-a {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-  .group:hover .tm-icon-swap-b,
-  .tm-edge-glow:hover .tm-icon-swap-b {
-    opacity: 0 !important;
   }
 }

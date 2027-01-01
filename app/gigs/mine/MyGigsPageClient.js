@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { StarRatingDisplay } from "@/components/StarRating";
 import SiteHeader from "@/components/SiteHeader";
+import { DashboardLoadingPanel, DashboardSignInPanel } from "@/components/DashboardAuthPanel";
 
 const CATEGORY_LABELS = {
   development: "Development",
@@ -18,15 +19,21 @@ export default function MyGigsPage() {
   const [gigs, setGigs] = useState([]);
   const [ratings, setRatings] = useState({});
   const [loading, setLoading] = useState(true);
+  const [authRequired, setAuthRequired] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   async function load() {
     setLoading(true);
+    setAuthRequired(false);
     setLoadError("");
 
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoadError("Sign in to manage your products."); setLoading(false); return; }
+    if (!user) {
+      setAuthRequired(true);
+      setLoading(false);
+      return;
+    }
 
     const { data: sellerProfile, error: profileError } = await supabase
       .from("seller_profiles")
@@ -86,18 +93,37 @@ export default function MyGigsPage() {
             <p className="text-xs font-semibold tracking-[.2em] text-ember">SELLER DASHBOARD</p>
             <h1 className="mt-3 font-display text-3xl font-bold">My products</h1>
           </div>
-          <Link
-            href="/gigs/new"
-            className="rounded-full bg-ember px-5 py-2.5 text-sm font-semibold text-ink hover:bg-ember/90 transition-colors"
-          >
-            + List a new product
-          </Link>
+          {!authRequired && (
+            <Link
+              href="/gigs/new"
+              className="rounded-full bg-ember px-5 py-2.5 text-sm font-semibold text-ink transition-[transform,background-color] duration-200 hover:bg-ember/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.97]"
+            >
+              + List a new product
+            </Link>
+          )}
         </div>
 
-        {loading && <p className="mt-8 text-sm text-slate">Loading your products…</p>}
-        {!loading && loadError && <p className="mt-8 text-sm text-slate">{loadError}</p>}
+        {loading && (
+          <DashboardLoadingPanel
+            label="Checking your session and loading your products…"
+            className="mt-8"
+          />
+        )}
+        {!loading && authRequired && (
+          <DashboardSignInPanel
+            eyebrow="SELLER DASHBOARD"
+            title="Sign in to manage your products"
+            description="Sign in to view your listings, pause or resume availability, and track buyer ratings."
+            className="mt-8"
+          />
+        )}
+        {!loading && !authRequired && loadError && (
+          <div className="mt-8 rounded-2xl border border-line bg-paper p-6 text-sm text-slate">
+            {loadError}
+          </div>
+        )}
 
-        {!loading && !loadError && gigs.length === 0 && (
+        {!loading && !authRequired && !loadError && gigs.length === 0 && (
           <p className="mt-8 text-sm text-slate">
             You haven&apos;t listed a product yet. <Link href="/gigs/new" className="text-ember hover:underline">List your first one</Link>.
           </p>
